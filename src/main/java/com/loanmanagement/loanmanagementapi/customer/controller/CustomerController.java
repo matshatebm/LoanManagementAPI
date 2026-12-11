@@ -4,9 +4,12 @@ import com.loanmanagement.loanmanagementapi.customer.entity.Customer;
 import com.loanmanagement.loanmanagementapi.customer.service.CustomerService;
 import org.springframework.web.bind.annotation.*;
 
+import jakarta.validation.Valid;
+
 import java.util.List;
 
 @RestController
+@CrossOrigin(origins = "http://localhost:5173")
 @RequestMapping("/customers")
 public class CustomerController {
 
@@ -30,13 +33,14 @@ public class CustomerController {
     }
 
     @PostMapping
-    public Customer createCustomer(@RequestBody Customer customer)
+    public Customer createCustomer(@Valid @RequestBody Customer customer)
     {
+
         return customerService.createCustomer(customer);
     }
 
     @PutMapping("/{id}")
-    public Customer updateCustomer(@PathVariable Long id,@RequestBody Customer customer)
+    public Customer updateCustomer(@PathVariable Long id,@Valid @RequestBody Customer customer)
     {
         return customerService.updateCustomer(id,customer);
     }

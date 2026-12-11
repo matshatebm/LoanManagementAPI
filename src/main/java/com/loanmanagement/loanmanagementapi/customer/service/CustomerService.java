@@ -33,6 +33,14 @@ public class CustomerService {
 
     public Customer createCustomer(Customer customer)
     {
+        if(customerRepository.existsByIdNumber(customer.getIdNumber()))
+        {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "A customer with this ID number already exists."
+            );
+        }
+
         return customerRepository.save(customer);
     }
 
@@ -41,6 +49,15 @@ public class CustomerService {
         Customer customer = customerRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND, "Customer not found"));
+
+        if (customerRepository.existsByIdNumberAndIdNot(
+                customerDetails.getIdNumber(), id)) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "A customer with this ID number already exists."
+            );
+        }
 
         customer.setFirstName(customerDetails.getFirstName());
         customer.setLastName(customerDetails.getLastName());
