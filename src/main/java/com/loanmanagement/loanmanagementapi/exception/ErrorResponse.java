@@ -1,16 +1,18 @@
 package com.loanmanagement.loanmanagementapi.exception;
 
+import java.util.List;
+
 public class ErrorResponse {
     private int status;
-    private String message;
+    private List<String> message;
 
-    public ErrorResponse(int status,String message)
+    public ErrorResponse(int status,List<String> message)
     {
         this.status = status;
         this.message = message;
     }
 
-    public String getMessage() {
+    public List<String> getMessage() {
         return message;
     }
 

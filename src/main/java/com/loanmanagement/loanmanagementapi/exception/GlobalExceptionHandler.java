@@ -7,6 +7,9 @@ import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.http.HttpStatus;
 
+import java.util.ArrayList;
+import java.util.List;
+
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
@@ -15,7 +18,7 @@ public class GlobalExceptionHandler {
     {
         ErrorResponse errorResponse = new ErrorResponse(
                 exception.getStatusCode().value(),
-                exception.getReason()
+                List.of(exception.getReason())
         );
 
         return new ResponseEntity<>(
@@ -28,14 +31,15 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ErrorResponse> handleValidationException(
             MethodArgumentNotValidException exception) {
 
-        String message = exception.getBindingResult()
-                .getFieldErrors()
-                .get(0)
-                .getDefaultMessage();
+        List<String> messages = new ArrayList<>();
+
+        for (var error : exception.getBindingResult().getFieldErrors()) {
+            messages.add(error.getDefaultMessage());
+        }
 
         ErrorResponse errorResponse = new ErrorResponse(
                 400,
-                message
+                messages
         );
 
         return new ResponseEntity<>(
@@ -50,7 +54,7 @@ public class GlobalExceptionHandler {
 
         ErrorResponse errorResponse = new ErrorResponse(
                 500,
-                "An unexpected error occurred."
+                List.of("An unexpected error occurred.")
         );
 
         return new ResponseEntity<>(
