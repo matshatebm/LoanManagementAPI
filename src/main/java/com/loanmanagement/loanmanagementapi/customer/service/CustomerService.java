@@ -5,7 +5,7 @@ import com.loanmanagement.loanmanagementapi.customer.repository.CustomerReposito
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
-import org.springframework.web.server.ResponseStatusException;
+import org.springframework.dao.DataIntegrityViolationException;
 
 import java.util.List;
 import java.util.Optional;
@@ -41,10 +41,17 @@ public class CustomerService {
             );
         }
 
-        return customerRepository.save(customer);
+        try {
+            return customerRepository.save(customer);
+        } catch (DataIntegrityViolationException exception) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "A customer with this ID number already exists."
+            );
+        }
     }
 
-    public Customer updateCustomer(Long id,Customer customerDetails)
+    public Customer updateCustomer(Long id, Customer customerDetails)
     {
         Customer customer = customerRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(
@@ -66,7 +73,14 @@ public class CustomerService {
         customer.setEmail(customerDetails.getEmail());
         customer.setAddress(customerDetails.getAddress());
 
-        return customerRepository.save(customer);
+        try {
+            return customerRepository.save(customer);
+        } catch (DataIntegrityViolationException exception) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "A customer with this ID number already exists."
+            );
+        }
     }
 
     public void deleteCustomer(Long id)
